@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f0e8" />
+    <title>IELTS Core Vocabulary · 词库中心</title>
+    <link rel="stylesheet" href="styles.css?v=20260801-8" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <header class="site-header">
+      <a class="brand brand-text-only" href="index.html"><span>IELTS Core Vocabulary</span></a>
+      <div class="header-actions">
+        <a class="header-link active" href="library.html">词库中心</a>
+        <a class="back-link" href="index.html"><span class="ui-icon icon-arrow-left" aria-hidden="true"></span><span>返回默写首页</span></a>
+      </div>
+    </header>
+
+    <main class="library-page">
+      <section class="library-hero">
+        <p class="eyebrow">VOCABULARY INTELLIGENCE</p>
+        <h1>词库中心</h1>
+        <p>在这里管理你的雅思词汇库。你可以搜索单词、查看释义、补充例句、标记错词，也可以导入或导出词库。</p>
+      </section>
+
+      <section class="library-center" id="libraryCenter">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">KNOWLEDGE BASE</p>
+            <h2>单词档案</h2>
+          </div>
+          <div class="library-tabs">
+            <button class="library-tab active" data-library-view="all">全部单词查询</button>
+            <button class="library-tab" data-library-view="wrong">
+              错词强化 <span id="wrongLibraryCount">0</span>
+            </button>
+            <button class="library-tab" data-library-view="due">
+              到期复习 <span id="dueLibraryCount">0</span>
+            </button>
+            <button class="library-tab" data-library-view="deleted">
+              已删除单词 <span id="deletedLibraryCount">0</span>
+            </button>
+          </div>
+        </div>
+        <div class="library-tools">
+          <label class="library-search"><span class="ui-icon icon-search" aria-hidden="true"></span><input id="librarySearch" type="search" placeholder="搜索英文单词、中文释义、例句或标签" /></label>
+          <label><span class="field-label">起始序号</span><input id="libraryStart" type="number" min="1" value="1" inputmode="numeric" step="1" /></label>
+          <label><span class="field-label">结束序号</span><input id="libraryEnd" type="number" min="1" value="5083" inputmode="numeric" step="1" /></label>
+          <label id="wrongSortField" class="hidden">
+            <span class="field-label">错词排序</span>
+            <select id="wrongSort">
+              <option value="wrong-desc">错误次数最多</option>
+              <option value="recent">最近默写错误</option>
+              <option value="id">按单词序号</option>
+            </select>
+          </label>
+          <label id="wrongReasonField" class="hidden">
+            <span class="field-label">错误类型</span>
+            <select id="wrongReasonFilter">
+              <option value="all">全部错词</option>
+              <option value="拼写错误">拼写错误</option>
+              <option value="词义混淆">词义混淆</option>
+              <option value="完全不会">完全不会</option>
+              <option value="搭配不会">搭配不会</option>
+              <option value="发音不熟">发音不熟</option>
+              <option value="一时想不起来">一时想不起来</option>
+              <option value="unmarked">未标记</option>
+            </select>
+          </label>
+          <button class="resume-word-button" id="resumeWord" type="button">
+            <span class="ui-icon icon-external" aria-hidden="true"></span>
+            <b>跳至上次学习</b>
+          </button>
+          <button class="export-new-words-button" id="exportNewWords" type="button">
+            <span class="ui-icon icon-download" aria-hidden="true"></span>
+            <b>导出新单词</b>
+          </button>
+          <button class="library-tool-button" id="importLibrary" type="button"><b>导入词库</b></button>
+          <input class="hidden" id="importLibraryFile" type="file" accept=".csv,text/csv" />
+          <button class="library-tool-button" id="exportLibrary" type="button"><b>导出词库</b></button>
+          <button class="library-tool-button" id="clearLibraryFilters" type="button"><b>清除筛选</b></button>
+          <button class="add-word-button" id="openAddWord" type="button">
+            <span class="ui-icon icon-plus" aria-hidden="true"></span>
+            <b>新增单词</b>
+          </button>
+        </div>
+        <p class="wrong-view-note hidden" id="wrongViewNote">错词强化会优先展示你最近答错、查看答案或多次记不住的单词。选择错误原因后，系统会根据问题类型安排更有针对性的复习。</p>
+        <section class="wrong-reason-stats hidden" id="wrongReasonStats">
+          <div><p class="eyebrow">WRONG WORD ANALYSIS</p><h3>错词原因统计</h3></div>
+          <div class="wrong-reason-stat-grid" id="wrongReasonStatGrid"></div>
+        </section>
+        <div class="library-summary"><span id="librarySummary">正在读取词库…</span><span>每页显示 20 个单词</span></div>
+        <div class="word-table-wrap">
+          <table class="word-table">
+            <colgroup>
+              <col class="col-number" />
+              <col class="col-word" />
+              <col class="col-cefr" />
+              <col class="col-meaning" />
+              <col class="col-study" />
+              <col class="col-stage" />
+              <col class="col-wrong" />
+              <col class="col-review" />
+              <col class="col-dictionary" />
+              <col class="col-action" />
+            </colgroup>
+            <thead><tr><th>序号</th><th>单词</th><th>剑桥 CEFR</th><th>中文释义与英文解释</th><th>学习内容</th><th>学习状态</th><th>错误次数</th><th>下次复习</th><th>剑桥词典</th><th>操作</th></tr></thead>
+            <tbody id="wordTableBody"></tbody>
+          </table>
+          <div class="library-empty hidden" id="libraryEmpty"><strong>没有搜索结果</strong><span>没有找到符合条件的单词。请尝试更换关键词，或检查筛选条件。</span></div>
+        </div>
+        <div class="pagination">
+          <button id="libraryPrev"><span class="ui-icon icon-arrow-left" aria-hidden="true"></span><span>上一页</span></button>
+          <span id="libraryPage">第 1 / 1 页</span>
+          <label class="page-jump"><span>跳至</span><input id="libraryJumpPage" type="number" min="1" value="1" inputmode="numeric" step="1" aria-label="跳转页码" /><span>页</span></label>
+          <button id="libraryJumpButton" type="button">跳转</button>
+          <button id="libraryNext"><span>下一页</span><span class="ui-icon icon-arrow-right" aria-hidden="true"></span></button>
+        </div>
+      </section>
+    </main>
+    <dialog class="dictionary-dialog" id="dictionaryDialog">
+      <section class="dictionary-dialog-card" aria-labelledby="dictionaryTitle">
+        <div class="dictionary-dialog-topline"><div><p class="eyebrow">CAMBRIDGE DICTIONARY</p><h2 id="dictionaryTitle">剑桥词典</h2></div><button class="dictionary-close" id="closeDictionary" type="button" aria-label="关闭词典">×</button></div>
+        <p class="dictionary-status" id="dictionaryStatus" aria-live="polite"></p>
+        <div id="dictionaryContent"></div>
+        <a class="dictionary-source-link hidden" id="dictionarySourceLink" target="_blank" rel="noopener noreferrer">在剑桥词典中打开 <i class="ui-icon icon-external" aria-hidden="true"></i></a>
+      </section>
+    </dialog>
+    <dialog class="word-dialog" id="addWordDialog">
+      <form class="word-dialog-card" id="addWordForm">
+        <p class="eyebrow">CUSTOM VOCABULARY</p>
+        <h2>新增单词</h2>
+        <p>新增单词将同步保存到云端，并进入新词学习与智能计划。</p>
+        <label><span>英文单词</span><small>填写需要记忆的英文单词。</small><input id="newWordText" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required /></label>
+        <label><span>中文释义</span><small>填写核心中文意思，建议简洁准确。</small><textarea id="newWordMeaning" rows="3" required></textarea></label>
+        <label><span>雅思场景</span><small>例如：写作 Task 2、口语 Part 2、阅读同义替换。</small><input id="newWordScene" type="text" /></label>
+        <label><span>常用搭配</span><small>例如：significant increase。</small><input id="newWordCollocation" type="text" /></label>
+        <label><span>例句</span><small>建议使用简单、可模仿、适合雅思写作或口语的句子。</small><textarea id="newWordExample" rows="2"></textarea></label>
+        <label><span>同义替换</span><small>填写可以在雅思阅读和写作中替换使用的词。</small><input id="newWordSynonyms" type="text" /></label>
+        <p class="custom-word-note">自定义单词不会自动标注剑桥 CEFR 等级，避免与剑桥词典官方标注混淆。</p>
+        <p class="word-dialog-message" id="addWordMessage"></p>
+        <div class="word-dialog-actions"><button type="button" id="cancelAddWord">取消</button><button type="submit">新增单词</button></div>
+      </form>
+    </dialog>
+    <footer><span>WORDLOOM · CLOUD SYNC</span><a class="header-link" href="index.html">返回默写首页</a></footer>
+    <script src="words.js?v=20260614-11"></script>
+    <script src="study.js?v=20260614-11"></script>
+    <script src="levels.js?v=20260614-11"></script>
+    <script src="ielts-points.js?v=20260614-11"></script>
+    <script src="cambridge-dictionary.js?v=20260801-6"></script>
+    <script src="pronunciation.js?v=20260801-7"></script>
+    <script src="wordloom-sync-config.js?v=20260623-1"></script>
+    <script src="cloud-sync.js?v=20260623-1" data-entry="library.js?v=20260801-11"></script>
+  </body>
+</html>

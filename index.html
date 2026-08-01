@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f0e8" />
+    <title>IELTS Core Vocabulary</title>
+    <link rel="stylesheet" href="styles.css?v=20260801-8" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="site-header">
+      <a class="brand brand-text-only" href="index.html">
+        <span>IELTS Core Vocabulary</span>
+        <span class="today" id="today"></span>
+      </a>
+      <div class="header-actions">
+        <button class="reset-records-button header-reset-button" id="resetProgress" type="button" title="清除学习记录"><span class="ui-icon icon-refresh" aria-hidden="true"></span><b>清除学习记录</b></button>
+        <a class="header-link header-record-link" href="#learningRecords">学习记录</a>
+        <a class="header-link" href="library.html">词库中心</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="protocol-board" id="learningStatus">
+        <div class="protocol-title">
+          <p class="eyebrow">智能间隔复习 <small>IELTS Vocabulary Recall System</small></p>
+          <h2>今日雅思词汇任务</h2>
+          <p id="protocolMessage">每天完成一组默写，让词汇从“认识”变成“会写、会用、会记住”。</p>
+        </div>
+        <div class="protocol-metrics">
+          <article><span>今日完成</span><strong id="todayDone">0</strong><small>今天已经练习的单词数</small></article>
+          <article><span>待复习</span><strong id="reviewCount">0</strong><small>今天需要复习的单词</small></article>
+          <article><span>已掌握</span><strong id="masteredCount">0</strong><small>完成全部复习周期的单词</small></article>
+          <article><span>逾期复习</span><strong id="overdueCount">0</strong><small>建议优先完成的复习任务</small></article>
+          <article><span>学习中</span><strong id="learningCount">0</strong><small>尚未完成全部复习周期的单词</small></article>
+          <article><span>独立正确率</span><strong id="accuracy">—</strong><small>第一次默写就答对的比例</small></article>
+          <article><span>下一次复习</span><strong id="nextReviewTime">—</strong><small id="nextReviewStage">系统预计的下一次复习时间</small></article>
+          <article class="quick-dictionary">
+            <span>剑桥词典</span>
+            <form id="quickDictionaryForm">
+              <input id="quickDictionaryInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文单词" aria-label="输入要查询的英文单词" />
+              <button type="submit"><span>查询释义</span><i class="ui-icon icon-search" aria-hidden="true"></i></button>
+            </form>
+            <small id="quickDictionaryHint">查询单词释义、发音和例句</small>
+          </article>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="setup-panel">
+          <div class="section-heading">
+            <div>
+              <h2>开始今日任务</h2>
+              <p>先完成今日任务，再考虑额外加练。坚持比一次背很多更重要。</p>
+            </div>
+          </div>
+
+          <label class="field-label">练习来源</label>
+          <div class="segmented source-segmented">
+            <button class="segment active" data-source="smart"><b>智能计划</b><small>组合安排今日任务</small></button>
+            <button class="segment" data-source="all"><b>新词学习</b><small>学习尚未练习的单词</small></button>
+            <button class="segment" data-source="review"><b>到期复习</b><small>完成今天到期的复习</small></button>
+            <button class="segment" data-source="wrong"><b>错词强化</b><small>优先巩固最近错词</small></button>
+          </div>
+          <div class="smart-plan-preview" id="smartPlanPreview">
+            <span>推荐顺序</span>
+            <b>错词优先 → 到期复习 → 新词学习</b>
+          </div>
+
+          <label class="field-label">默写方式</label>
+          <div class="segmented mode-segmented" id="modeControls">
+            <button class="mode-segment active" data-mode="random">
+              <b>随机抽取</b>
+              <small>打乱顺序，训练独立回忆</small>
+            </button>
+            <button class="mode-segment" data-mode="sequential">
+              <b>按序默写</b>
+              <small>按照词库序号逐个学习</small>
+            </button>
+          </div>
+
+          <div class="quota-panel">
+            <div class="quota-heading">
+              <span class="field-label">本组任务设置</span>
+              <small id="quotaHint">系统会优先复习，再按上限补充新词</small>
+            </div>
+            <div class="field-grid">
+            <label>
+              <span class="field-label">单词序号范围</span>
+              <div class="range-fields">
+                <input id="wordStart" type="number" min="1" value="1" inputmode="numeric" step="1" />
+                <i></i>
+                <input id="wordEnd" type="number" min="1" value="100" inputmode="numeric" step="1" />
+              </div>
+            </label>
+            <label id="wordCountField">
+              <span class="field-label" id="wordCountLabel">本组最多学习</span>
+              <input id="wordCount" type="number" min="1" max="5083" value="20" inputmode="numeric" step="1" />
+            </label>
+            <label id="smartNewLimitField">
+              <span class="field-label">其中最多新词</span>
+              <input id="smartNewLimit" type="number" min="0" max="5083" value="10" inputmode="numeric" step="1" />
+            </label>
+            </div>
+          </div>
+
+          <button class="primary-button" id="startButton">
+            <span>开始今日任务</span>
+            <b class="ui-icon icon-arrow-right" aria-hidden="true"></b>
+          </button>
+          <div class="home-secondary-actions">
+            <button type="button" id="quickWrongButton">错词强化</button>
+            <a href="library.html">进入词库中心</a>
+            <a href="#learningRecords">查看学习记录</a>
+          </div>
+          <p class="available" id="available">正在读取你的词库和学习记录，请稍候…</p>
+        </aside>
+
+        <section class="practice-panel" id="practicePanel">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-orbit"><span>✦</span></div>
+            <h2 id="emptyStateTitle">今日任务</h2>
+            <div class="today-task-copy" id="emptyStateCopy">
+              <p>今天建议完成：</p>
+              <ul>
+                <li>新词学习：60 个</li>
+                <li>到期复习：按系统提醒完成</li>
+                <li>错词强化：优先处理最近答错的单词</li>
+              </ul>
+              <p>先完成今日任务，再考虑额外加练。坚持比一次背很多更重要。</p>
+            </div>
+          </div>
+
+          <div class="quiz hidden" id="quiz" data-recall-state="idle">
+            <div class="quiz-topline">
+              <span id="quizProgress">01 / 20</span>
+              <div class="progress-track"><i id="progressBar"></i></div>
+              <button class="sound-button hidden" id="speakButton" type="button" title="播放免费真人读音" aria-label="播放免费真人读音"><span class="ui-icon icon-play" aria-hidden="true"></span></button>
+            </div>
+            <div class="prompt-card">
+            <div class="prompt-meta">
+                <span class="prompt-index" id="promptIndex">当前单词 #0001</span>
+                <span class="prompt-badges"><span class="cefr-badge level-unmarked" id="cefrBadge">剑桥 CEFR：未标注</span><span class="stage-badge" id="stageBadge">首次学习</span></span>
+              </div>
+              <p id="meaning"></p>
+            </div>
+            <form id="answerForm">
+              <label for="answerInput">请根据中文释义写出对应的英文单词。</label>
+              <div class="answer-line">
+                <input
+                  id="answerInput"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="请输入英文单词"
+                />
+                <button type="submit" id="checkButton">校验答案</button>
+              </div>
+            </form>
+            <div class="progressive-hint hidden" id="progressiveHint" hidden></div>
+            <button class="question-next-button hidden" id="questionNextButton" type="button" hidden>下一个单词</button>
+            <div class="error-reason-panel hidden" id="errorReasonPanel" hidden>
+              <strong>这次错误的主要原因是：</strong>
+              <div class="error-reason-options">
+                <button type="button" data-error-reason="拼写错误">拼写错误</button>
+                <button type="button" data-error-reason="词义混淆">词义混淆</button>
+                <button type="button" data-error-reason="完全不会">完全不会</button>
+                <button type="button" data-error-reason="搭配不会">搭配不会</button>
+                <button type="button" data-error-reason="发音不熟">发音不熟</button>
+                <button type="button" data-error-reason="一时想不起来">一时想不起来</button>
+              </div>
+              <p class="error-reason-feedback hidden" id="errorReasonFeedback" hidden></p>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="next-review hidden" id="nextReviewNotice" hidden></div>
+          </div>
+
+          <div class="result hidden" id="result">
+            <p class="eyebrow">本组完成 <small>Session Complete</small></p>
+            <h2>本组练习完成</h2>
+            <div class="result-score"><strong id="resultScore">0%</strong><span>独立正确率</span></div>
+            <div class="result-grid">
+              <div><strong id="resultCorrect">0</strong><span>独立答对</span></div>
+              <div><strong id="resultAssisted">0</strong><span>回炉答对</span></div>
+              <div><strong id="resultWrong">0</strong><span>回炉次数</span></div>
+              <div><strong id="resultTime">0:00</strong><span>用时</span></div>
+            </div>
+            <p class="result-advice" id="resultAdvice"></p>
+            <p class="result-summary">你已经完成本组词汇训练。系统已记录本组正确率、错词和复习状态。建议休息 1-2 分钟后，再继续下一组。</p>
+            <button class="primary-button" id="restartButton"><span>继续下一组</span><b class="ui-icon icon-arrow-right" aria-hidden="true"></b></button>
+            <div class="result-secondary-actions">
+              <button type="button" id="resultWrongButton">复习错词</button>
+              <button type="button" id="returnHomeButton">返回首页</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="integrated-learning-plan" aria-labelledby="integratedPlanTitle">
+        <div class="integrated-plan-heading">
+          <div>
+            <p class="eyebrow">ADAPTIVE LEARNING</p>
+            <h2 id="integratedPlanTitle">学习辅助</h2>
+            <p class="integrated-plan-intro">完成今日任务后，用间隔复习、卡片复盘与例句复述，把记忆继续留在同一条学习路径里。</p>
+          </div>
+          <div class="integrated-plan-status" aria-label="学习计划说明"><span>今日节奏</span><b>复习优先 · 新词适量</b></div>
+        </div>
+        <div class="integrated-plan-grid">
+          <article class="plan-card plan-card--review"><div class="plan-card-index">01</div><span>自适应复习</span><strong id="adaptiveReviewLabel">正在计算</strong><small id="adaptiveReviewSummary">根据独立答对、错题与拼写提示调整下次间隔；听读音不影响正确率。</small></article>
+          <article class="plan-card plan-card--workload"><div class="plan-card-index">02</div><span>今日负荷</span><strong id="dailyWorkloadLabel">正在计算</strong><small id="dailyWorkloadSummary">到期复习优先；完成当日建议量后不再自动加入新词。</small></article>
+          <article class="plan-card plan-card--anki"><div class="plan-card-index">03</div><span>Anki 卡片</span><strong>带走复盘</strong><small>基础卡片包含本地释义与例句；剑桥卡片会导出已成功加载的释义、例句、音标与来源链接。</small><div class="anki-export-actions"><button type="button" class="integrated-plan-button" id="exportAnkiButton">导出基础 Anki 卡片 <i class="ui-icon icon-download" aria-hidden="true"></i></button><button type="button" class="integrated-plan-button secondary" id="exportCambridgeAnkiButton">导出已加载剑桥卡片 <i class="ui-icon icon-download" aria-hidden="true"></i></button></div></article>
+          <article class="plan-card plan-card--input"><div class="plan-card-index">04</div><span>英语输入</span><strong>例句复述</strong><small>答对后先读剑桥例句，再用自己的话复述一句；发音与释义都留在当前学习流程。</small></article>
+        </div>
+      </section>
+
+      <section class="checkin-board" id="learningRecords">
+        <div class="checkin-heading">
+          <div><p class="eyebrow">每日打卡 <small>Daily Check-in</small></p><h2>学习记录</h2></div>
+          <div class="checkin-actions"><p>长期坚持比短期冲刺更重要。需要重置时，可使用页面右上角的“清除学习记录”。</p></div>
+        </div>
+        <div class="checkin-metrics">
+          <article><span>连续打卡</span><strong id="checkinStreak">0 天</strong><small>连续完成每日学习任务</small></article>
+          <article><span>累计学习</span><strong id="checkinTotal">0</strong><small>已完成的练习单词数</small></article>
+          <article><span>今日进度</span><strong id="checkinToday">0 / 60</strong><small>完成 60 个单词即可打卡</small></article>
+        </div>
+        <div class="checkin-history" id="checkinHistory"></div>
+      </section>
+
+    </main>
+
+    <dialog class="reset-dialog" id="resetDialog">
+      <form method="dialog" class="reset-dialog-card" id="resetDialogForm">
+        <div class="reset-dialog-mark"><span class="ui-icon icon-refresh" aria-hidden="true"></span></div>
+        <p class="eyebrow">清除学习记录 <small>Reset Learning Data</small></p>
+        <h2>确认清除学习记录？</h2>
+        <p>此操作会清除学习进度、错词记录、复习计划和历史统计，不会删除词库内容。清除后无法恢复，建议先完成云端同步。</p>
+        <div class="reset-impact">
+          <span>即将清除</span>
+          <strong id="resetImpact">即将清除：0 个已学习单词、0 组练习记录。</strong>
+        </div>
+        <label for="resetConfirmInput">如需继续，请输入“清除”。</label>
+        <input id="resetConfirmInput" type="text" autocomplete="off" placeholder="输入：清除" />
+        <div class="reset-dialog-actions">
+          <button type="button" id="cancelReset">取消</button>
+          <button type="submit" id="confirmReset" class="danger-button" disabled>确认清除</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dictionary-dialog" id="dictionaryDialog">
+      <section class="dictionary-dialog-card" aria-labelledby="dictionaryTitle">
+        <div class="dictionary-dialog-topline">
+          <div><p class="eyebrow">CAMBRIDGE DICTIONARY</p><h2 id="dictionaryTitle">剑桥词典</h2></div>
+          <button class="dictionary-close" id="closeDictionary" type="button" aria-label="关闭词典">×</button>
+        </div>
+        <p class="dictionary-status" id="dictionaryStatus" aria-live="polite"></p>
+        <div id="dictionaryContent"></div>
+        <a class="dictionary-source-link hidden" id="dictionarySourceLink" target="_blank" rel="noopener noreferrer">在剑桥词典中打开 <i class="ui-icon icon-external" aria-hidden="true"></i></a>
+      </section>
+    </dialog>
+
+    <footer><span>WordLoom 云端同步</span><span>在不同设备之间同步词库、学习进度、错词记录和复习计划。</span></footer>
+    <script src="words.js?v=20260614-11"></script>
+    <script src="study.js?v=20260614-11"></script>
+    <script src="levels.js?v=20260614-11"></script>
+    <script src="ielts-points.js?v=20260614-11"></script>
+    <script src="cambridge-dictionary.js?v=20260801-6"></script>
+    <script src="pronunciation.js?v=20260801-7"></script>
+    <script src="wordloom-sync-config.js?v=20260623-1"></script>
+    <script src="cloud-sync.js?v=20260623-1" data-entry="app.js?v=20260801-13"></script>
+  </body>
+</html>
