@@ -1,3 +1,4 @@
+
 (() => {
   const KEYS = {
     progress: "wordloom-progress-v1",
@@ -9,6 +10,9 @@
   const config = window.WORDLOOM_SUPABASE || {};
   let applying = false;
   let inFlight = null;
+  let retryTimer = null;
+  let retryDelay = 3000;
+  let dirty = false;
 
   function configured() {
     return /^https:\/\/.+\.supabase\.co$/i.test(config.url || "")
@@ -23,11 +27,12 @@
       indicator = document.createElement("button");
       indicator.type = "button";
       indicator.className = "sync-status";
+      indicator.setAttribute("aria-live", "polite");
       indicator.addEventListener("click", () => syncNow());
       document.body.appendChild(indicator);
     }
     indicator.textContent = message;
-    indicator.title = state === "online" ? "点击立即同步" : "请检查 Supabase 云同步配置";
+    indicator.title = state === "online" ? "点击立即同步" : "点击重试云端同步";
   }
 
   function read(key, fallback) {
@@ -185,20 +190,47 @@
     return result;
   }
 
+  async function request(url, options = {}) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
   async function cloudRead() {
     const url = `${config.url}/rest/v1/wordloom_sync?sync_id=eq.${encodeURIComponent(config.syncId)}&select=data`;
-    const response = await fetch(url, { headers: headers() });
-    if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
+    const response = await request(url, { headers: headers() });
+    if (!response.ok) throw Object.assign(new Error(`Supabase HTTP ${response.status}`), { status: response.status });
     return (await response.json())[0]?.data || {};
   }
 
   async function cloudWrite(data) {
-    const response = await fetch(`${config.url}/rest/v1/wordloom_sync`, {
+    const response = await request(`${config.url}/rest/v1/wordloom_sync`, {
       method: "POST",
       headers: headers({ Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify({ sync_id: config.syncId, data, updated_at: new Date().toISOString() }),
     });
-    if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(`Supabase HTTP ${response.status}`), { status: response.status });
+  }
+
+  function failureMessage(error) {
+    if (!navigator.onLine || error?.name === "TypeError") return "当前无法连接云端，记录已保存在本机";
+    if (error?.name === "AbortError") return "云端响应较慢，记录已保存在本机";
+    if ([401, 403].includes(error?.status)) return "云端同步权限失效，记录已保存在本机";
+    if (error?.status === 540) return "云端项目正在恢复，记录已保存在本机";
+    if (error?.status >= 500) return "云端服务暂不可用，记录已保存在本机";
+    return "云端同步暂未完成，记录已保存在本机";
+  }
+
+  function scheduleSync(delay = 800) {
+    window.clearTimeout(retryTimer);
+    retryTimer = window.setTimeout(() => {
+      retryTimer = null;
+      syncNow();
+    }, delay);
   }
 
   async function syncNow() {
@@ -206,16 +238,26 @@
       status("offline", "云端同步未配置");
       return false;
     }
+    if (!navigator.onLine) {
+      dirty = true;
+      status("offline", "当前离线，记录已保存在本机");
+      return false;
+    }
     if (inFlight) return inFlight;
     status("syncing", "正在同步学习记录…");
+    dirty = false;
     inFlight = (async () => {
       const merged = mergePayload(localPayload(), await cloudRead());
       await cloudWrite(merged);
       apply(merged);
+      retryDelay = 3000;
       status("online", "同步成功，已保存最新进度 · 已同步到云端");
       return true;
-    })().catch(() => {
-      status("offline", "同步失败，请检查网络后重试");
+    })().catch((error) => {
+      dirty = true;
+      status("offline", failureMessage(error));
+      scheduleSync(retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 120000);
       return false;
     }).finally(() => {
       inFlight = null;
@@ -227,7 +269,8 @@
     if (applying) return;
     const name = Object.entries(KEYS).find(([, value]) => value === key)?.[0];
     if (name) markChanged(name);
-    syncNow();
+    dirty = true;
+    scheduleSync();
   }
 
   async function clearProgress() {
@@ -252,10 +295,10 @@
       script.src = entry;
       document.body.appendChild(script);
     }
-    window.setInterval(syncNow, 10000);
-    window.addEventListener("focus", syncNow);
+    window.addEventListener("online", () => scheduleSync(0));
+    window.addEventListener("focus", () => scheduleSync(0));
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) syncNow();
+      if (!document.hidden) scheduleSync(0);
     });
   });
 })();
