@@ -1,8 +1,12 @@
+
 const els = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
 const STORAGE_KEY = "wordloom-progress-v1";
 const ACTIVE_SESSION_KEY = "wordloom-active-session-v1";
 const DELETED_WORDS_KEY = "wordloom-deleted-words-v1";
 const CUSTOM_WORDS_KEY = "wordloom-custom-words-v1";
+const CLOUD_META_KEY = "wordloom-cloud-meta-v1";
+const CAMBRIDGE_CACHE_KEY = "wordloom-cambridge-dictionary-v4";
+const PRONUNCIATION_CACHE_KEY = "wordloom-human-pronunciation-v4";
 const STAGE_NAMES = ["10 分钟巩固", "1 天复习", "3 天复习", "7 天复习", "14 天复习", "30 天复习", "60 天复习"];
 const ERROR_REASON_ADVICE = {
   "拼写错误": "重点观察字母顺序、双写字母和词尾变化，并重新默写 2-3 遍。",
@@ -192,6 +196,44 @@ function downloadCsv(rows, filename) {
   link.download = filename;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+function readStorageJson(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function downloadJson(value, filename) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportLearningBackup() {
+  const backup = {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    app: "IELTS Core Vocabulary · WordLoom",
+    data: {
+      progress: readStorageJson(STORAGE_KEY, { protocolVersion: 3, words: {}, sessions: [] }),
+      activeSession: readStorageJson(ACTIVE_SESSION_KEY, null),
+      deletedWords: readStorageJson(DELETED_WORDS_KEY, []),
+      customWords: readStorageJson(CUSTOM_WORDS_KEY, []),
+      cloudMeta: readStorageJson(CLOUD_META_KEY, {}),
+      cambridge: readStorageJson(CAMBRIDGE_CACHE_KEY, {}),
+      pronunciation: readStorageJson(PRONUNCIATION_CACHE_KEY, {}),
+    },
+  };
+  downloadJson(backup, `wordloom-learning-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  els.librarySummary.textContent = "已导出完整学习备份（进度、错词、复习计划、剑桥释义/例句与发音缓存）。";
 }
 
 function exportNewWords() {
@@ -748,6 +790,7 @@ els.libraryJumpPage.addEventListener("keydown", (event) => {
 els.resumeWord.addEventListener("click", resumeLastWord);
 els.exportNewWords.addEventListener("click", exportNewWords);
 els.exportLibrary.addEventListener("click", exportLibrary);
+els.exportLearningBackup.addEventListener("click", exportLearningBackup);
 els.importLibrary.addEventListener("click", () => els.importLibraryFile.click());
 els.importLibraryFile.addEventListener("change", importLibraryFile);
 els.clearLibraryFilters.addEventListener("click", clearLibraryFilters);
