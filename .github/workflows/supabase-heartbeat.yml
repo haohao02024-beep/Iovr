@@ -1,0 +1,28 @@
+name: Keep Supabase sync awake
+
+on:
+  schedule:
+    # GitHub Actions uses UTC. Three read-only checks keep the free database active.
+    - cron: "17 1,9,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the vocabulary sync database
+        env:
+          SUPABASE_URL: https://qmxartlvsmellsxktffi.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_bSVMFDL9ozpSDNO1kPjDpw_-FLbix0y
+          WORDLOOM_SYNC_ID: e16906df-08a3-4313-8102-21779cf7dbcf
+        run: |
+          curl --fail-with-body --silent --show-error --retry 2 --retry-delay 8 \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "x-sync-id: ${WORDLOOM_SYNC_ID}" \
+            "${SUPABASE_URL}/rest/v1/wordloom_sync?sync_id=eq.${WORDLOOM_SYNC_ID}&select=updated_at&limit=1"
+
